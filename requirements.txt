@@ -1,0 +1,13 @@
+
+tensorflow
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+pillow
+opencv-python
+ultralytics
+streamlit
+gdown
+jupyter

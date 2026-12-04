@@ -1,0 +1,31 @@
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Datasets
+datasets/
+
+# Model weights
+models/*.h5
+models/*.keras
+models/*.pt
+models/*.pth
+
+# Training outputs
+runs/
+outputs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
