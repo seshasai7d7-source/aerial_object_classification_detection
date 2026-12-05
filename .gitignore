@@ -2,30 +2,40 @@
 # Python
 __pycache__/
 *.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
 venv/
+.venv/
+env/
+
+# Environment variables and secrets
 .env
+.env.*
 
 # Jupyter
 .ipynb_checkpoints/
 
-# Datasets
+# Dataset files
 datasets/
 
-# Model weights
+# Model checkpoints
+models/*_final.keras
 models/*.h5
-models/*.keras
 models/*.pt
 models/*.pth
 
-# Training outputs
+# Keep the best models required by the Streamlit application
+!models/custom_cnn_best.keras
+!models/mobilenetv2_best.keras
+
+# Training outputs and temporary files
 runs/
-outputs/
 *.log
+.DS_Store
+Thumbs.db
 
 # IDE
 .vscode/
 .idea/
-
-# OS
-.DS_Store
-Thumbs.db

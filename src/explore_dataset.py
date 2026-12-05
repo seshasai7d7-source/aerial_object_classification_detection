@@ -27,7 +27,7 @@ for row, category in enumerate(CLASSES):
 
         ax = axes[row * 2, col]
         ax.imshow(img)
-        ax.set_title(f"{category}: {image_path.name}")
+        ax.set_title(category, fontsize=10)
         ax.axis("off")
 
     for col, image_path in enumerate(samples[4:8]):
