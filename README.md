@@ -1,39 +1,78 @@
 # Aerial Object Classification & Detection
 
-A deep learning project that classifies aerial images into **Bird** or **Drone** categories using TensorFlow and Keras. The project compares a Custom Convolutional Neural Network (CNN) with MobileNetV2 transfer learning and provides an interactive Streamlit application for image classification.
+A deep learning project that classifies aerial images into **Bird** or **Drone** categories using TensorFlow/Keras. The project compares a Custom Convolutional Neural Network (CNN) with MobileNetV2 transfer learning and provides an interactive Streamlit application for image classification.
 
-> **Project status:** Bird vs Drone image classification is implemented. YOLOv8 object detection is a proposed future extension and has not yet been implemented.
+<p align="center">
+  <img src="screenshots/app-home.png" alt="Aerial Object Classification application" width="850">
+</p>
 
 ## Project Overview
 
-The objective is to explore how deep learning and computer vision can distinguish birds from drones in aerial imagery.
+The goal of this project is to explore deep learning techniques for distinguishing birds from drones in aerial images.
 
-Two classification approaches are developed and evaluated:
+Two image classification models are implemented and evaluated:
 
-- **Custom CNN:** A convolutional neural network trained from scratch.
-- **MobileNetV2:** A transfer learning model using pretrained ImageNet weights.
+- **Custom CNN:** A convolutional neural network built and trained from scratch.
+- **MobileNetV2:** A pretrained model using transfer learning with a frozen feature extraction backbone.
 
-An interactive Streamlit application allows users to upload an image, select a model, and compare predictions from both models.
+A Streamlit application allows users to upload images, select a model, and compare predictions from both models.
+
+**Project scope:** This implementation performs image-level classification. It does not currently perform object localization, bounding-box detection, or real-time video detection. YOLOv8-based object detection is a possible future extension.
 
 ## Model Performance
 
-Both models were evaluated using the same 214-image test dataset.
+Both models were evaluated using the same test dataset containing 214 images.
 
-| Model | Test Accuracy | Test Loss | Approach |
-|---|---:|---:|---|
-| MobileNetV2 | **97.66%** | 0.0583 | Transfer Learning |
-| Custom CNN | 78.50% | 0.4751 | Trained from Scratch |
+| Model | Test Accuracy | Test Loss |
+|---|---:|---:|
+| MobileNetV2 | **97.66%** | 0.0583 |
+| Custom CNN | 78.50% | 0.4751 |
 
-### Results and Observations
+### Performance Comparison
 
-- MobileNetV2 achieved higher test accuracy than the Custom CNN.
-- Transfer learning provided a strong starting point for this classification task.
-- The Custom CNN demonstrates the implementation of a convolutional neural network without a pretrained backbone.
-- These results reflect performance on the project's test split and do not guarantee equivalent performance on unseen real-world imagery.
+MobileNetV2 achieved higher test accuracy than the Custom CNN on this dataset. This demonstrates the benefit of transfer learning for this particular image classification task.
+
+<p align="center">
+  <img src="outputs/mobilenetv2_confusion_matrix.png" alt="MobileNetV2 confusion matrix" width="420">
+  <img src="outputs/custom_cnn_confusion_matrix.png" alt="Custom CNN confusion matrix" width="420">
+</p>
+
+## Application Screenshots
+
+### Application Homepage
+
+<p align="center">
+  <img src="screenshots/app-home.png" alt="Application homepage" width="850">
+</p>
+
+### Bird Classification
+
+<p align="center">
+  <img src="screenshots/bird-prediction.png" alt="Bird classification results" width="850">
+</p>
+
+### Drone Classification
+
+<p align="center">
+  <img src="screenshots/drone-prediction.png" alt="Drone classification results" width="850">
+</p>
+
+### Model Performance
+
+<p align="center">
+  <img src="screenshots/model-performance.png" alt="Model performance comparison" width="850">
+</p>
 
 ## Dataset
 
-The classification dataset contains **3,318 images** divided into two classes: Bird and Drone.
+The project uses a dataset containing aerial images belonging to two classes:
+
+- Bird
+- Drone
+
+**Dataset source:** [Google Drive – Aerial Object Classification Dataset](https://drive.google.com/drive/folders/1nn1vqsh8juhafkJcleembrjQ9EqtIoMh)
+
+### Dataset Distribution
 
 | Dataset Split | Bird | Drone | Total |
 |---|---:|---:|---:|
@@ -42,85 +81,94 @@ The classification dataset contains **3,318 images** divided into two classes: B
 | Testing | 120 | 94 | 214 |
 | **Total** | **1,751** | **1,567** | **3,318** |
 
-The original dataset brief specified 215 test images. The downloaded dataset contains 214, with one fewer Bird image than expected. No image was duplicated or artificially added to compensate.
+The original dataset specification indicated 215 test images. However, the downloaded dataset contained 214 test images. The project uses the actual available images without duplicating or artificially adding samples.
 
-### Dataset Preparation
+### Dataset Preprocessing
 
-- RGB image loading.
-- Image resizing to 224 × 224 pixels.
-- Training-time augmentation using horizontal flips, rotations and zooming.
-- Separate training, validation and test datasets.
-- SHA-256-based exact duplicate checking across dataset splits.
+- Images are loaded in RGB format.
+- Images are resized to 224 × 224 pixels.
+- Binary labels are used for Bird and Drone classification.
+- Training images undergo data augmentation.
+- Training, validation, and testing datasets are handled separately.
+- A SHA-256-based script is included for checking exact duplicate image files.
 
-The dataset is not included in the Git repository. Obtain it from the original dataset source and arrange it in the directory structure shown below.
+The dataset itself is not included in this GitHub repository.
 
-## Model Architectures
+## Deep Learning Models
 
-### 1. MobileNetV2 — Transfer Learning
+### 1. Custom CNN
 
-MobileNetV2 uses ImageNet pretrained weights as its feature extraction backbone.
+A convolutional neural network developed from scratch.
 
-Architecture:
+Architecture components:
 
-1. MobileNetV2 pretrained backbone with frozen layers.
-2. Global Average Pooling.
-3. Dropout regularization.
-4. Sigmoid output layer for binary classification.
+- Convolutional layers
+- ReLU activation
+- Max pooling
+- Global average pooling
+- Dropout regularization
+- Fully connected layers
+- Sigmoid output for binary classification
 
-Additional configuration:
+Training configuration:
 
-- Input size: 224 × 224 × 3
 - Optimizer: Adam
-- Loss: Binary Crossentropy
 - Learning rate: 0.001
-- Maximum epochs: 10
-- Early stopping and model checkpointing.
+- Loss function: Binary Crossentropy
+- Epochs: 15
+- Early stopping based on validation loss
+- Model checkpointing
 
-Pixel values are rescaled to the range [-1, 1], as expected by MobileNetV2.
+Training history:
 
-### 2. Custom CNN — Trained from Scratch
+<p align="center">
+  <img src="outputs/custom_cnn_training_history.png" alt="Custom CNN training history" width="750">
+</p>
 
-The custom model uses three convolutional blocks to learn image features.
+### 2. MobileNetV2 Transfer Learning
 
-Architecture:
+MobileNetV2 pretrained on ImageNet is used as the feature extraction backbone.
 
-1. Conv2D — 32 filters
-2. MaxPooling2D
-3. Conv2D — 64 filters
-4. MaxPooling2D
-5. Conv2D — 128 filters
-6. MaxPooling2D
-7. Global Average Pooling
-8. Dropout and Dense classification layers
-9. Sigmoid output layer
+Implementation details:
 
-Additional configuration:
+- Pretrained MobileNetV2 with ImageNet weights
+- Frozen pretrained backbone
+- Image augmentation
+- MobileNetV2 input preprocessing
+- Global average pooling
+- Dropout regularization
+- Dense sigmoid classification output
 
-- Input size: 224 × 224 × 3
+Training configuration:
+
 - Optimizer: Adam
-- Loss: Binary Crossentropy
 - Learning rate: 0.001
-- Maximum epochs: 15
-- Early stopping and model checkpointing.
+- Loss function: Binary Crossentropy
+- Epochs: 10
+- Early stopping based on validation loss
+- Best model checkpointing
 
-Pixel values are rescaled to the range [0, 1].
+Training history:
+
+<p align="center">
+  <img src="outputs/mobilenetv2_training_history.png" alt="MobileNetV2 training history" width="750">
+</p>
 
 ## Streamlit Application
 
-The project includes an interactive application for image-level Bird vs Drone classification.
+The project includes an interactive web application built with Streamlit.
 
-### Application Features
+Features:
 
-- Upload JPG, JPEG and PNG images.
+- Upload Bird or Drone images.
 - Preview uploaded images.
-- Select MobileNetV2 or Custom CNN.
+- Select Custom CNN or MobileNetV2.
 - Compare predictions from both models.
-- View predicted classes and model output scores.
-- View the test performance of both models.
+- Display predicted class and class scores.
+- View model performance information.
+- Clear uploaded images and try another prediction.
 
-The application uses the saved best model checkpoints.
-
-**Note:** The displayed model output scores are probabilities produced by the models. They are not calibrated confidence estimates.
+The displayed class scores are model outputs, not calibrated probabilities of real-world correctness.
 
 ## Technology Stack
 
@@ -128,39 +176,31 @@ The application uses the saved best model checkpoints.
 |---|---|
 | Programming Language | Python |
 | Deep Learning | TensorFlow, Keras |
-| Computer Vision | Pillow, NumPy |
-| Data Analysis | Matplotlib, scikit-learn |
-| Application | Streamlit |
+| Computer Vision | Image preprocessing, augmentation |
 | Models | Custom CNN, MobileNetV2 |
+| Data Processing | NumPy, Pillow |
+| Visualization | Matplotlib |
+| Evaluation | Scikit-learn |
+| User Interface | Streamlit |
 | Version Control | Git, GitHub |
 
 ## Project Structure
 
 ```text
-aerial-object-classification-detection/
+aerial_object_classification_detection/
 │
 ├── app/
 │   └── app.py
 │
-├── datasets/
+├── datasets/                  # Download separately; not committed
 │   └── classification/
 │       ├── train/
-│       │   ├── bird/
-│       │   └── drone/
 │       ├── valid/
-│       │   ├── bird/
-│       │   └── drone/
 │       └── test/
-│           ├── bird/
-│           └── drone/
 │
 ├── models/
 │   ├── custom_cnn_best.keras
-│   ├── custom_cnn_final.keras
-│   ├── mobilenetv2_best.keras
-│   └── mobilenetv2_final.keras
-│
-├── notebooks/
+│   └── mobilenetv2_best.keras
 │
 ├── outputs/
 │   ├── classification_samples.png
@@ -168,6 +208,12 @@ aerial-object-classification-detection/
 │   ├── custom_cnn_training_history.png
 │   ├── mobilenetv2_confusion_matrix.png
 │   └── mobilenetv2_training_history.png
+│
+├── screenshots/
+│   ├── app-home.png
+│   ├── bird-prediction.png
+│   ├── drone-prediction.png
+│   └── model-performance.png
 │
 ├── src/
 │   ├── check_duplicates.py
@@ -184,112 +230,145 @@ aerial-object-classification-detection/
 └── README.md
 ```
 
+The `models/` directory contains the best model checkpoints used by the application. Final training checkpoints are excluded from version control. The dataset and Python virtual environment are also excluded.
+
 ## Installation and Setup
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/aerial-object-classification-detection.git
-cd aerial-object-classification-detection
+git clone https://github.com/seshasai7d7-source/aerial_object_classification_detection.git
+cd aerial_object_classification_detection
 ```
 
-Replace `YOUR_USERNAME` with the actual GitHub username.
+### 2. Create a Virtual Environment
 
-### 2. Create a virtual environment
-
-```bash
-python -m venv venv
-```
-
-Activate it on Windows PowerShell:
+For Windows PowerShell:
 
 ```powershell
+python -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
-### 3. Install dependencies
+### 3. Install Dependencies
 
-```bash
+```powershell
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Prepare the dataset
+### 4. Download and Prepare the Dataset
 
-Place the classification images in the `datasets/classification/` directory using the folder structure shown above.
+Download the dataset from the [Google Drive dataset link](https://drive.google.com/drive/folders/1nn1vqsh8juhafkJcleembrjQ9EqtIoMh).
 
-### 5. Prepare model files
+Place the extracted classification dataset in this structure:
 
-Ensure the following trained model files are available in the `models/` directory:
+```text
+datasets/
+└── classification/
+    ├── train/
+    │   ├── bird/
+    │   └── drone/
+    ├── valid/
+    │   ├── bird/
+    │   └── drone/
+    └── test/
+        ├── bird/
+        └── drone/
+```
 
-- `mobilenetv2_best.keras`
-- `custom_cnn_best.keras`
+### 5. Run the Streamlit Application
 
-The application loads these best checkpoints by default.
+Ensure the two best model files are present in the `models/` directory.
 
-### 6. Run the Streamlit application
-
-```bash
+```powershell
 streamlit run app/app.py
 ```
 
-Open the local URL displayed in the terminal.
+Open the local URL displayed in the terminal, usually:
 
-## Training and Evaluation
+```text
+http://localhost:8501
+```
 
-Run the training scripts from the project root:
+**Note:** The Streamlit application requires the trained model files. The dataset is needed for running the training and evaluation scripts, but not for making predictions with the saved models.
 
-```bash
+## Training the Models
+
+To train the Custom CNN:
+
+```powershell
 python src/train_custom_cnn.py
 ```
 
-```bash
+To train MobileNetV2:
+
+```powershell
 python src/train_mobilenet.py
 ```
 
-Evaluate the trained models:
+The training scripts save the best checkpoints and final training models under `models/`, and training history plots under `outputs/`.
 
-```bash
+## Model Evaluation
+
+Evaluate the Custom CNN:
+
+```powershell
 python src/evaluate_custom_cnn.py
 ```
 
-```bash
+Evaluate MobileNetV2:
+
+```powershell
 python src/evaluate_mobilenet.py
 ```
 
-The evaluation scripts generate classification reports, confusion matrices, test accuracy and test loss.
+Evaluation scripts report test loss, accuracy, classification metrics, and confusion matrices.
 
 ## Limitations
 
-- The current implementation performs binary image classification, not object detection.
-- It does not identify object locations or generate bounding boxes.
-- The dataset contains a limited number of images compared with the diversity of real-world aerial imagery.
-- Some source images may contain irrelevant content or questionable labels.
-- Model performance may vary with changes in image quality, lighting, viewpoint and background.
-- Test accuracy should not be interpreted as guaranteed real-world accuracy.
+- The current implementation supports only two classes: Bird and Drone.
+- Classification is performed on the entire uploaded image.
+- The system does not identify object locations or generate bounding boxes.
+- Performance depends on the quality and distribution of the training dataset.
+- Results on unseen images may differ from the reported test performance.
+- Model scores should not be interpreted as calibrated confidence estimates.
+- Real-time video processing and deployment to aerial monitoring systems are outside the current scope.
 
 ## Future Improvements
 
 - Implement YOLOv8-based object detection.
-- Generate bounding boxes around detected birds and drones.
-- Expand and improve the dataset.
-- Evaluate performance on additional real-world images.
+- Add bounding-box localization.
+- Extend classification to additional aerial object categories.
 - Explore fine-tuning pretrained models.
-- Improve model deployment and inference performance.
+- Improve robustness across different lighting, backgrounds, and image conditions.
+- Explore real-time camera or video-stream classification.
 
-## Learning Outcomes
+## Skills and Learning Outcomes
 
-- Deep Learning fundamentals.
-- Convolutional Neural Networks.
-- Transfer Learning using MobileNetV2.
-- Image preprocessing and augmentation.
-- Binary image classification.
-- Model training and evaluation.
-- Confusion matrix and classification metrics.
-- Building interactive ML applications using Streamlit.
+- Deep Learning
+- Computer Vision
+- Image Classification
+- Convolutional Neural Networks
+- Transfer Learning
+- TensorFlow and Keras
+- MobileNetV2
+- Data Preprocessing and Augmentation
+- Model Evaluation
+- Confusion Matrix and Classification Metrics
+- Python
+- Streamlit Application Development
+- Git and GitHub
 
-## Project Note
+## Author
 
-This project was developed as an academic and portfolio project to explore deep learning and computer vision techniques for aerial image classification.
+**Kolla Sesha Sai**
 
-**YOLOv8 object detection is currently future scope and is not part of the implemented classification application.**
+- GitHub: [seshasai7d7-source](https://github.com/seshasai7d7-source)
+- LinkedIn: [Kolla Sesha Sai](https://linkedin.com/in/sesha-sai-kolla)
+
+---
+
+If you find this project useful, feel free to explore the repository and share your feedback.
+
+**Note:** This is an educational and portfolio project demonstrating image classification using deep learning techniques.
